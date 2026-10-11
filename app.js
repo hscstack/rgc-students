@@ -539,6 +539,13 @@ document.addEventListener('DOMContentLoaded', () => {
     cachedAuth = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY));
   } catch (e) {}
 
+  function isLoginRequired() {
+    if (window.APP_CONFIG && typeof window.APP_CONFIG.is_login_required === 'boolean') {
+      return window.APP_CONFIG.is_login_required;
+    }
+    return true;
+  }
+
   let isLoggedIn = cachedAuth ? Boolean(cachedAuth.authenticated) : null;
   let currentUser = cachedAuth ? cachedAuth.user : null;
   let inFlightAuthPromise = null;
@@ -761,6 +768,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Guard select auth check
       function guardSelectAuth(e, selectEl, defaultVal) {
+        if (!isLoginRequired()) return false;
         if (isLoggedIn === false) {
           e.preventDefault();
           selectEl.blur();
@@ -1001,6 +1009,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function handleSearchFocusOrClick(e) {
+    if (!isLoginRequired()) return;
     if (isLoggedIn === false) {
       e.target.blur();
       openAuthModal();
@@ -1587,6 +1596,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function openAuthModal() {
+    if (!isLoginRequired()) return;
     if (!authModal) return;
     authModal.classList.remove('hidden');
     setTimeout(() => {
